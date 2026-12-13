@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>subwave-request-radio</Name>
+  <Repository>ghcr.io/blender50/subwave-request-radio:latest</Repository>
+  <Registry>https://github.com/blender50/subwave-request-radio/pkgs/container/subwave-request-radio</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Icon>https://raw.githubusercontent.com/blender50/subwave-request-radio/main/docs/icon.png</Icon>
+  <WebUI>http://[IP]:[PORT:7711]/</WebUI>
+  <Overview>A Request Radio show for SUB/WAVE (the self-hosted AI DJ radio station). The show starts on the station's normal rotation and the DJ invites requests. Ask for an artist and the show becomes that artist's radio (them plus similar artists you own); ask for a song and it becomes radio built around that song's sound; ask for a country ("some Canadian music") or a genre ("some jazz", "Christmas music") and it plays that. Similar artists come from Deezer and ListenBrainz (no keys needed). Optional: Lidarr fills gaps around requested artists, a daily email report, and a web UI with live status, steering and settings. Runs as a sidecar next to SUB/WAVE; SUB/WAVE itself is unchanged.</Overview>
+  <Support>https://github.com/blender50/subwave-request-radio/issues</Support>
+  <Project>https://github.com/blender50/subwave-request-radio</Project>
+  <TemplateURL>https://raw.githubusercontent.com/blender50/unraid-templates/main/templates/subwave-request-radio.xml</TemplateURL>
+  <ReadMe>https://github.com/blender50/subwave-request-radio#readme</ReadMe>
+  <Category>MediaApp:Music Tools:Utilities</Category>
+  <ExtraSearchTerms>subwave sub/wave radio requests dj navidrome lidarr</ExtraSearchTerms>
+  <Requires>SUB/WAVE (in Community Applications) with an admin login, and the Navidrome it plays from. After installing, add the webhook (track.play and request.received) and the request-radio skill in SUB/WAVE, and create a show named Request Radio: the README's Install steps 3 to 5.</Requires>
+  <License>MIT</License>
+  <Screenshot>https://raw.githubusercontent.com/blender50/subwave-request-radio/main/docs/img/live.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/blender50/subwave-request-radio/main/docs/img/settings.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/blender50/subwave-request-radio/main/docs/img/tools.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/blender50/subwave-request-radio/main/docs/img/report.png</Screenshot>
+  <Changes>See https://github.com/blender50/subwave-request-radio/blob/main/CHANGELOG.md</Changes>
+  <MinVer>6.12.0</MinVer>
+
+  <!-- Container -->
+  <Config Name="Web UI, webhook and API port" Target="7711" Default="7711" Mode="tcp" Description="The web UI, SUB/WAVE's webhook (/hook) and the skill's status endpoint." Type="Port" Display="always" Required="true" Mask="false">7711</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/subwave-request-radio" Mode="rw" Description="State, logs, settings saved from the web UI, artist countries and the daily report's history." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/subwave-request-radio</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Description="User the container runs as (it owns the data folder)." Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Description="Group the container runs as." Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+
+  <!-- Required: SUB/WAVE, Navidrome, webhook -->
+  <Config Name="Webhook token" Target="HOOK_TOKEN" Default="" Description="Shared secret for SUB/WAVE's webhook. Generate one with: openssl rand -hex 24. In SUB/WAVE (System, Connect, Webhooks) set the Authorization header to: Bearer &lt;this value&gt;" Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="SUB/WAVE URL" Target="SUBWAVE_URL" Default="" Description="SUB/WAVE's address as this container can reach it, e.g. http://192.168.1.10:7700 (no /api)." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="SUB/WAVE admin user" Target="SUBWAVE_ADMIN_USER" Default="" Description="An admin login for SUB/WAVE (queueing tracks, DJ lines, library status)." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="SUB/WAVE admin password" Target="SUBWAVE_ADMIN_PASS" Default="" Description="" Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="SUB/WAVE station password" Target="SUBWAVE_STATION_PASS" Default="" Description="Only if the station is private (SUB/WAVE Settings, Privacy)." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Show name" Target="SHOW_MATCH" Default="Request Radio" Description="The SUB/WAVE show this runs inside, matched without regard to case. Outside it the sidecar does nothing." Type="Variable" Display="always" Required="true" Mask="false">Request Radio</Config>
+  <Config Name="Navidrome URL" Target="NAVIDROME_URL" Default="" Description="The Navidrome SUB/WAVE plays from, e.g. http://192.168.1.10:4533." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Navidrome user" Target="NAVIDROME_USER" Default="" Description="A Navidrome login; read-only is enough." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Navidrome password" Target="NAVIDROME_PASS" Default="" Description="" Type="Variable" Display="always" Required="true" Mask="true"></Config>
+
+  <!-- Web UI -->
+  <Config Name="Web UI password" Target="UI_PASSWORD" Default="" Description="Password for the web UI. Empty keeps the web UI switched off. Settings changed there override the ones here." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Your name (studio picks)" Target="OPERATOR_NAME" Default="" Description="Credited when you start a run from the web UI: 'Sam in the studio picked ...'. Empty for no credit." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+
+  <!-- Lidarr (optional) -->
+  <Config Name="Lidarr mode" Target="LIDARR_MODE" Default="suggest|add|off" Description="suggest: only log missing close relatives of requested artists. add: also add the closest missing one to Lidarr with one album. off: nothing." Type="Variable" Display="always" Required="false" Mask="false">suggest</Config>
+  <Config Name="Lidarr URL" Target="LIDARR_URL" Default="" Description="e.g. http://192.168.1.10:8686. Needed for add." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Lidarr API key" Target="LIDARR_API_KEY" Default="" Description="Lidarr: Settings, General, Security." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Lidarr album to add" Target="LIDARR_ALBUM_PICK" Default="popular|newest" Description="popular: the album holding most of the artist's top tracks. newest: Lidarr's Latest Album, added and searched in one step." Type="Variable" Display="advanced" Required="false" Mask="false">popular</Config>
+  <Config Name="Lidarr artists per request" Target="LIDARR_ADDS_PER_REQUEST" Default="1" Description="The requested artist if you don't own it, then its closest relatives." Type="Variable" Display="advanced" Required="false" Mask="false">1</Config>
+  <Config Name="Lidarr adds per 24 hours" Target="LIDARR_MAX_ADDS_PER_DAY" Default="3" Description="Most adds in any rolling 24 hours." Type="Variable" Display="advanced" Required="false" Mask="false">3</Config>
+  <Config Name="Lidarr root folder" Target="LIDARR_ROOT_FOLDER" Default="" Description="Path as Lidarr shows it. Empty: Lidarr's first root folder." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Lidarr quality profile" Target="LIDARR_QUALITY_PROFILE" Default="" Description="Profile name. Empty: Lidarr's first. Set it so a change in Lidarr doesn't change the sidecar's adds." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Lidarr metadata profile" Target="LIDARR_METADATA_PROFILE" Default="" Description="Profile name. Empty: Lidarr's first. Studio albums only is a good choice." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Lidarr tag" Target="LIDARR_TAG" Default="request-radio" Description="Every add is tagged with this in Lidarr, so you can filter or undo them." Type="Variable" Display="advanced" Required="false" Mask="false">request-radio</Config>
+
+  <!-- Daily email report (optional) -->
+  <Config Name="Report: send to" Target="REPORT_TO" Default="" Description="Daily report recipients, comma-separated. Needs the SMTP settings. Empty: no report." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="SMTP server" Target="SMTP_HOST" Default="" Description="" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="SMTP port" Target="SMTP_PORT" Default="587" Description="587 = STARTTLS, 465 = TLS." Type="Variable" Display="advanced" Required="false" Mask="false">587</Config>
+  <Config Name="SMTP encryption" Target="SMTP_SECURE" Default="" Description="starttls, tls or none. Empty: tls on 465, starttls otherwise." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="SMTP user" Target="SMTP_USER" Default="" Description="" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="SMTP password" Target="SMTP_PASS" Default="" Description="Often an app-specific password." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Report: from" Target="REPORT_FROM" Default="" Description="Sender, e.g. Request Radio &lt;radio@example.com&gt;" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Report: time" Target="REPORT_TIME" Default="07:30" Description="When to send, HH:MM in the time zone above." Type="Variable" Display="advanced" Required="false" Mask="false">07:30</Config>
+
+  <!-- Advanced -->
+  <Config Name="Last.fm API key" Target="LASTFM_API_KEY" Default="" Description="Optional. Last.fm's similar lookups need a Pro subscription; without a key Deezer is used." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="ListenBrainz similar artists" Target="SIMILAR_LISTENBRAINZ" Default="true|false" Description="A second opinion next to Deezer (free, no key)." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Request LLM URL" Target="INTENT_LLM_URL" Default="" Description="Optional OpenAI-compatible endpoint for requests the built-in rules can't read, e.g. http://192.168.1.10:11434/v1 for Ollama. Empty: rules only." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Request LLM model" Target="INTENT_MODEL" Default="" Description="Use the model your DJ already uses, so Ollama never swaps." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="DJ announcements" Target="ANNOUNCE_MODE" Default="raw|styled" Description="raw: read word for word in the DJ's voice. styled: reworded in persona by the DJ's model." Type="Variable" Display="advanced" Required="false" Mask="false">raw</Config>
+  <Config Name="Tracks kept queued" Target="QUEUE_AHEAD" Default="2" Description="2 matches SUB/WAVE's pair-drain. Use 1 if pair-drain is off." Type="Variable" Display="advanced" Required="false" Mask="false">2</Config>
+  <Config Name="Dry run" Target="DRY_RUN" Default="false|true" Description="true: log queue and DJ calls instead of making them." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Log level" Target="LOG_LEVEL" Default="info|debug|warn|error" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">info</Config>
+</Container>

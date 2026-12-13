@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<CommunityApplications>
+  <Profile>
+Apps by blender50 for self-hosted music and media on Unraid.
+
+**subwave-request-radio**: a Request Radio show for [SUB/WAVE](https://github.com/perminder-klair/subwave). Listeners' requests turn the show into artist, song, country or genre radio, with optional Lidarr gap-filling and a daily email report.
+
+Support: open an issue on each app's GitHub repository.
+  </Profile>
+  <Icon>https://raw.githubusercontent.com/blender50/subwave-request-radio/main/docs/icon.png</Icon>
+  <WebPage>https://github.com/blender50/unraid-templates</WebPage>
+</CommunityApplications>
