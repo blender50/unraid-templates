@@ -63,8 +63,8 @@
   <Config Name="SMTP port" Target="SMTP_PORT" Default="587" Description="587 = STARTTLS, 465 = TLS." Type="Variable" Display="advanced" Required="false" Mask="false">587</Config>
   <Config Name="SMTP encryption" Target="SMTP_SECURE" Default="" Description="starttls, tls or none. Empty: tls on 465, starttls otherwise." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
   <Config Name="SMTP user" Target="SMTP_USER" Default="" Description="" Type="Variable" Display="always" Required="false" Mask="false"></Config>
-  <Config Name="SMTP password" Target="SMTP_PASS" Default="" Description="Often an app-specific password." Type="Variable" Display="always" Required="false" Mask="true"></Config>
-  <Config Name="Report: from" Target="REPORT_FROM" Default="" Description="Sender, e.g. Request Radio &lt;radio@example.com&gt;" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="SMTP password" Target="SMTP_PASS" Default="" Description="Often an app-specific password. Enter it without quotes." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Report: from" Target="REPORT_FROM" Default="" Description="Sender, e.g. Request Radio &lt;radio@example.com&gt; (no quotes: unlike a .env file, what you type here is used as is)." Type="Variable" Display="always" Required="false" Mask="false"></Config>
   <Config Name="Report: time" Target="REPORT_TIME" Default="07:30" Description="When to send, HH:MM in the time zone above." Type="Variable" Display="advanced" Required="false" Mask="false">07:30</Config>
 
   <!-- Advanced -->
