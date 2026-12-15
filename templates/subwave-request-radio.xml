@@ -62,6 +62,7 @@
   <!-- Advanced -->
   <Config Name="Last.fm API key" Target="LASTFM_API_KEY" Default="" Description="Optional. Last.fm's similar lookups need a Pro subscription; without a key Deezer is used." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
   <Config Name="ListenBrainz similar artists" Target="SIMILAR_LISTENBRAINZ" Default="true|false" Description="A second opinion next to Deezer (free, no key)." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Update check" Target="UPDATE_CHECK" Default="true|false" Description="Once a day, ask GitHub for the newest release to show a hint in the web UI. Unraid's own update check works either way." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
   <Config Name="Dry run" Target="DRY_RUN" Default="false|true" Description="true: log queue and DJ calls instead of making them." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
   <Config Name="Log level" Target="LOG_LEVEL" Default="info|debug|warn|error" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">info</Config>
 </Container>
